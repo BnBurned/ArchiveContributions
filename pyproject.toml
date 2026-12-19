@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "archive-memory"
+version = "0.3.0+vb3.potion"
+description = "Three-tier memory for LLM agents: short-term, Limbo (task-scoped swap) and a long-term graph with embeddings."
+license = { file = "LICENSE" }
+classifiers = ["Private :: Do Not Upload"]
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+embed = ["model2vec>=0.4", "onnxruntime>=1.20", "tokenizers>=0.20", "huggingface_hub>=0.24"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+include = ["archive*", "evals*"]
+
+[tool.setuptools.package-data]
+archive = ["vb2_model.json", "vb3_aio.toml", "ltr_models/*.json"]
+
+[tool.ruff]
+line-length = 100
+target-version = "0.3.0+vb3.potion"
+extend-exclude = ["env", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # Turkish letters and arrows are intended
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --import-mode=importlib"
+markers = ["slow: needs network or the model2vec model download"]
