@@ -1,0 +1,21 @@
+[
+  {"sample_id": "c1",
+   "conversation": {"speaker_a": "Ada", "speaker_b": "Ben",
+     "session_1_date_time": "1:56 pm on 8 May, 2023",
+     "session_1": [{"speaker": "Ada", "dia_id": "D1:1", "text": "I joined the Rivenly choir yesterday."},
+                   {"speaker": "Ben", "dia_id": "D1:2", "text": "Nice! Is Rivenly far from you?"}],
+     "session_2_date_time": "10:00 am on 9 June, 2023",
+     "session_2": [{"speaker": "Ada", "dia_id": "D2:1", "text": "Look at this", "blip_caption": "a photo of a choir stage"},
+                   {"speaker": "Ben", "dia_id": "D2:2", "text": "We sang at Rivenly hall with 120 people."}]},
+   "qa": [{"question": "When did Ada join the choir?", "answer": "7 May 2023", "evidence": ["D1:1"], "category": 2},
+          {"question": "What did Ada show?", "answer": "a stage", "evidence": "['D2:1']", "category": "4"},
+          {"question": "Adversarial?", "evidence": ["D1:1"], "category": 5},
+          {"question": "Missing evidence", "answer": "x", "evidence": ["D9:9"], "category": 1},
+          {"question": "Two pieces", "answer": "y", "evidence": ["D1:2; D2:2"], "category": 3}]},
+  {"sample_id": "c2", "conversation": {"session_1_date_time": "garbage",
+     "session_1": [{"speaker": "Cem", "dia_id": "D1:1", "text": "Hi"}]},
+   "qa": [{"question": "Hi?", "answer": "hi", "evidence": ["D1:1"], "category": 1}]},
+  {"sample_id": "c3", "conversation": {"session_1_date_time": "9:00 am on 1 July, 2023",
+     "session_1": [{"speaker": "Dov", "dia_id": "D1:1", "text": "Bye"}]},
+   "qa": [{"question": "Bye?", "answer": "bye", "evidence": ["D1:1"], "category": 1}]}
+]
