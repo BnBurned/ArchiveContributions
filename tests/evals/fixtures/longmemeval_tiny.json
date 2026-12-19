@@ -1,0 +1,164 @@
+[
+ {
+  "question_id": "q1",
+  "question_type": "single-session-user",
+  "question": "What colour is my bike?",
+  "question_date": "2024/03/02 (Sat) 10:00",
+  "answer": "teal",
+  "answer_session_ids": [
+   "sA"
+  ],
+  "haystack_session_ids": [
+   "sA",
+   "sB"
+  ],
+  "haystack_dates": [
+   "2024/03/01 (Fri) 09:00",
+   "2024/03/01 (Fri) 18:30"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "I painted my bike teal with Zorvan paint.",
+     "has_answer": "True"
+    },
+    {
+     "role": "assistant",
+     "content": "Teal sounds great. Zorvan paint dries fast.",
+     "has_answer": "False"
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Planning a trip to Kelmora next month."
+    },
+    {
+     "role": "assistant",
+     "content": "Kelmora is lovely in spring. Zorvan has a shop there too."
+    }
+   ]
+  ]
+ },
+ {
+  "question_id": "q2",
+  "question_type": "multi-session",
+  "question": "Which trips did I plan?",
+  "question_date": "2024/04/01 (Mon) 08:00",
+  "answer": "Kelmora",
+  "answer_session_ids": [
+   "sB"
+  ],
+  "haystack_session_ids": [
+   "sA",
+   "sB",
+   "sB"
+  ],
+  "haystack_dates": [
+   "2024/03/01 (Fri) 09:00",
+   "bad date",
+   "2024/03/03 (Sun) 12:00"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "Nothing about trips here."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Trip to Kelmora booked."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Trip to Kelmora booked."
+    },
+    {
+     "role": "assistant",
+     "content": "Noted."
+    }
+   ]
+  ]
+ },
+ {
+  "question_id": "q3_abs",
+  "question_type": "single-session-user",
+  "question": "What is my cat's name?",
+  "question_date": "2024/04/01 (Mon) 08:00",
+  "answer": "unknown",
+  "answer_session_ids": [
+   "sA"
+  ],
+  "haystack_session_ids": [
+   "sA"
+  ],
+  "haystack_dates": [
+   "2024/03/01 (Fri) 09:00"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "I have a dog.",
+     "has_answer": true
+    }
+   ]
+  ]
+ },
+ {
+  "question_id": "q4",
+  "question_type": "temporal-reasoning",
+  "question": "When?",
+  "question_date": "2024/04/01 (Mon) 08:00",
+  "answer": "x",
+  "answer_session_ids": [],
+  "haystack_session_ids": [
+   "sA"
+  ],
+  "haystack_dates": [
+   "2024/03/01 (Fri) 09:00"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "No answer anywhere."
+    }
+   ]
+  ]
+ },
+ {
+  "question_id": "q5",
+  "question_type": "knowledge-update",
+  "question": "Where do I work now?",
+  "question_date": "2024/05/01 (Wed) 08:00",
+  "answer": "Brightwell",
+  "answer_session_ids": [
+   "sZ"
+  ],
+  "haystack_session_ids": [
+   "sZ"
+  ],
+  "haystack_dates": [
+   "2024/04/20 (Sat) 08:00"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "I moved to Brightwell Labs. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "has_answer": true
+    }
+   ]
+  ]
+ }
+]
