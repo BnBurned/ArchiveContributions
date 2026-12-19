@@ -1,0 +1,264 @@
+# Ayarlar
+
+Ayarlar üç yoldan verilebilir:
+
+```python
+mem = AIOMemory.open("hafiza.sqlite3", config="ayarlar.toml")          # dosya
+mem = AIOMemory.open("hafiza.sqlite3", config={"preset": "potion", "decompose": True})
+mem = AIOMemory.open("hafiza.sqlite3", bm25=False)                      # tek tek
+```
+
+Açıklamalı bir ayar dosyası için: `python -m archive.vb3_aio init ayarlar.toml`. Dosyadan istediğiniz satırları silebilirsiniz; eksikler varsayılanı alır.
+
+**İki sınıf vardır:**
+
+- **Anında:** Kayıtlı hafızada hemen değişir (`mem.set`).
+- **Yeniden indeksleme:** Kayıt sırasında işlenir; değiştirmek için `mem.reindex` ile yeni dosya kurulur.
+
+**Birlikte kullanılamayanlar:**
+
+| Bileşim | Neden |
+|---|---|
+| `learned_ranker` + `reranker` | İkisi aynı aday listesini sıralar |
+| `mmr` + `cost_packing` | Paketleme, mmr'nin sırasını siler |
+| `stale = "order"` + `time_order` | Zaman sırası, stale'in sırasını siler |
+| `learned_ranker` + küçük potion modelleri | Bu modeller için eğitilmiş sıralayıcı yoktur |
+
+Uyumsuz bir bileşim, yanlış bir ad veya geçersiz bir değer açık bir hata verir.
+
+## Kayıt
+
+### `embedder`
+
+Mesajları ve soruyu sayı dizisine (embedding) çeviren model. potion: hızlı, çok dilli, kelime tabanlı küçük model. gemma: EmbeddingGemma; cümlenin bütününe bakar, daha yavaştır. hashing: model dosyası istemez, yalnız kelime benzerliğini görür. potion-2m / 8m / 32m: küçük cihazlar için, yalnız İngilizce küçük modeller.
+
+- **Ne zaman:** Hız için potion, anlam yakınlığı önemliyse gemma, RAM çok azsa küçük potion modelleri, hiç model dosyası istemiyorsanız hashing.
+- **Geçerli değerler:** "potion", "gemma", "hashing", "potion-2m", "potion-8m", "potion-32m"
+- **Varsayılan:** `"potion"`
+- **Sınıf:** yeniden indeksleme
+
+### `context_index`
+
+prev: her mesajın arama metnine bir önceki mesajın ilk 25 kelimesi eklenir. Modele gösterilen metin değişmez.
+
+- **Ne zaman:** "Evet, aynen" gibi tek başına anlamsız kısa cevapların çok olduğu sohbetlerde denenebilir.
+- **Geçerli değerler:** "off", "prev"
+- **Varsayılan:** `"off"`
+- **Sınıf:** yeniden indeksleme
+
+### `split_long_turns`
+
+1500 karakterden uzun mesajı art arda parçalara böler (#p2, #p3...). Kapalıyken 1500. karakterden sonrası arama ve gösterim için atılır.
+
+- **Ne zaman:** Uzun asistan cevapları varsa açık kalsın.
+- **Geçerli değerler:** true, false
+- **Varsayılan:** `true`
+- **Sınıf:** yeniden indeksleme
+
+## Kelime araması
+
+### `bm25`
+
+Soruyla ortak kelimeleri BM25 ile puanlar: nadir kelime daha değerlidir, tekrarın etkisi giderek azalır, uzun mesaj dengelenir. Kapalıyken eski tf-idf puanı kullanılır.
+
+- **Ne zaman:** İsim, yer, ürün gibi birebir geçen kelimeler önemliyse açık kalsın.
+- **Geçerli değerler:** true, false
+- **Varsayılan:** `true`
+- **Sınıf:** anında
+
+### `bm25_k1`
+
+Aynı kelimenin tekrarının ne kadar sayılacağı. Büyüdükçe tekrar daha çok puan getirir.
+
+- **Ne zaman:** Genelde değiştirmeye gerek yoktur. bm25 açıkken etkilidir.
+- **Geçerli değerler:** 0.0 – 10.0
+- **Varsayılan:** `1.2`
+- **Sınıf:** anında
+
+### `bm25_b`
+
+Uzunluk dengelemesi. 0: uzunluk önemsiz, 1: tam dengeleme.
+
+- **Ne zaman:** Genelde değiştirmeye gerek yoktur. bm25 açıkken etkilidir.
+- **Geçerli değerler:** 0.0 – 1.0
+- **Varsayılan:** `0.75`
+- **Sınıf:** anında
+
+## Sıralama
+
+### `speaker_prior`
+
+Soruda tam olarak bir konuşmacının adı geçiyorsa onun mesajlarına puan ekler, diğerlerinden düşer. Hiç ad yoksa veya birden çok ad varsa bir şey yapmaz.
+
+- **Ne zaman:** İsimli kişilerin sohbetlerinde. Roller yalnız user/assistant ise devreye girmez.
+- **Geçerli değerler:** true, false
+- **Varsayılan:** `true`
+- **Sınıf:** anında
+
+### `speaker_bonus`
+
+Adı geçen konuşmacının mesajlarına eklenen puan.
+
+- **Ne zaman:** speaker_prior açıkken etkilidir.
+- **Geçerli değerler:** 0.0 – 5.0
+- **Varsayılan:** `0.2`
+- **Sınıf:** anında
+
+### `speaker_penalty`
+
+Diğer konuşmacıların mesajlarından düşülen puan.
+
+- **Ne zaman:** speaker_prior açıkken etkilidir.
+- **Geçerli değerler:** 0.0 – 5.0
+- **Varsayılan:** `0.1`
+- **Sınıf:** anında
+
+### `learned_ranker`
+
+İlk adayları benzerlik, kelime puanı, graf ve uzunluk gibi özelliklere bakan küçük bir lojistik modelle yeniden sıralar. Doğru model embedder ve context_index'e göre kendiliğinden seçilir.
+
+- **Ne zaman:** İsimli ve kısa mesajlı sohbetlerde denenebilir. reranker ile birlikte açılamaz.
+- **Geçerli değerler:** true, false
+- **Varsayılan:** `false`
+- **Sınıf:** anında
+
+## Reranker
+
+### `reranker`
+
+İlk adayları soruyla birlikte okuyan ayrı bir modelle (cross-encoder) yeniden sıralar. Seçimi değiştirir, metni değiştirmez.
+
+- **Ne zaman:** Süre önemli değilse. Model klasörü reranker_model ile verilmelidir.
+- **Geçerli değerler:** true, false
+- **Varsayılan:** `false`
+- **Sınıf:** anında
+
+### `reranker_model`
+
+Kendi cross-encoder modelinizin klasörü: tek bir .onnx dosyası ve tokenizer.json içermelidir.
+
+- **Ne zaman:** reranker = true iken kullanılır.
+- **Geçerli değerler:** klasör veya .onnx yolu
+- **Varsayılan:** `""`
+- **Sınıf:** anında
+
+### `reranker_pool`
+
+Kendi modelinize verilecek aday sayısı. Arttıkça süre uzar.
+
+- **Ne zaman:** reranker = true iken kullanılır.
+- **Geçerli değerler:** 2 – 500
+- **Varsayılan:** `100`
+- **Sınıf:** anında
+
+### `reranker_mode`
+
+rrf: eski sıra ile modelin sırasını birleştirir. pure: yalnız modelin sırasını kullanır.
+
+- **Ne zaman:** reranker = true iken kullanılır.
+- **Geçerli değerler:** "rrf", "pure"
+- **Varsayılan:** `"rrf"`
+- **Sınıf:** anında
+
+## Paketleme ve gösterim
+
+### `cost_packing`
+
+Mesajları token başına değerine göre seçer: uzun bir mesaj yer alabilmek için daha yüksek puan almalıdır. Kapalıyken yalnız puana bakılır.
+
+- **Ne zaman:** Mesaj uzunlukları çok farklıysa açık kalsın.
+- **Geçerli değerler:** true, false
+- **Varsayılan:** `true`
+- **Sınıf:** anında
+
+### `resolve_dates`
+
+"yesterday" gibi sözlerin yanına hesaplanan tarihi yazar: yesterday [2023-05-07]. Mesajın kendi tarihi her durumda görünür.
+
+- **Ne zaman:** Zaman soruları önemliyse açık, en düşük süre gerekiyorsa kapalı.
+- **Geçerli değerler:** true, false
+- **Varsayılan:** `true`
+- **Sınıf:** anında
+
+### `time_order`
+
+Seçilen mesajları zaman sırasıyla gösterir; tarihsizler başta gelir. Kapalıyken puan sırasıyla gösterir. Hangi mesajların seçildiğini değiştirmez.
+
+- **Ne zaman:** Olayların sırası önemliyse açık kalsın.
+- **Geçerli değerler:** true, false
+- **Varsayılan:** `true`
+- **Sınıf:** anında
+
+### `stale`
+
+Birbirine çok benzeyen tarihli iki mesajdan eskisini belirtir. order: eskisini yenisinin arkasına koyar (time_order kapalı olmalı). mark: eski mesaja "older; newer version" notu ekler. Hiçbir mesaj silinmez.
+
+- **Ne zaman:** Değişen bilgilerde (adres, sayı, plan) denenebilir.
+- **Geçerli değerler:** "off", "order", "mark"
+- **Varsayılan:** `"off"`
+- **Sınıf:** anında
+
+## Aday havuzu
+
+### `graph`
+
+Bulunan mesajlardan aynı oturuma ve önceki/sonraki mesaja en fazla iki adım yürüyerek yeni aday toplar.
+
+- **Ne zaman:** Cevap, bulunan mesajın yakınında olabiliyorsa açık kalsın.
+- **Geçerli değerler:** true, false
+- **Varsayılan:** `true`
+- **Sınıf:** anında
+
+### `neighbour_expand`
+
+En yüksek puanlı adaylara embedding olarak benzeyen mesajları da aday yapar.
+
+- **Ne zaman:** Aynı konu farklı sözlerle geçiyorsa.
+- **Geçerli değerler:** true, false
+- **Varsayılan:** `true`
+- **Sınıf:** anında
+
+### `decompose`
+
+Soruyu bağlaç ve virgüllerden parçalara böler, her parçayı ayrıca arar ve sonuçları birleştirir.
+
+- **Ne zaman:** İki ayrı şeyi birden soran sorularda denenebilir.
+- **Geçerli değerler:** true, false
+- **Varsayılan:** `false`
+- **Sınıf:** anında
+
+### `prf`
+
+İlk bulunan üç mesajdaki ayırt edici kelimelerle ikinci bir kelime araması yapar.
+
+- **Ne zaman:** Soru çok kısaysa veya farklı kelimelerle sorulmuşsa denenebilir.
+- **Geçerli değerler:** true, false
+- **Varsayılan:** `false`
+- **Sınıf:** anında
+
+### `relevance_floor`
+
+Sıfırdan büyükse yalnız en iyi puanın bu oranına ulaşan mesajlar girer ve pencere doldurulmaz.
+
+- **Ne zaman:** Amaç daha az token harcamaksa. Gerekli mesajlar da dışarıda kalabilir.
+- **Geçerli değerler:** 0.0 – 1.0
+- **Varsayılan:** `0.0`
+- **Sınıf:** anında
+
+### `mmr`
+
+Birbirine çok benzeyen adayları aşağı iter, çeşitliliği artırır.
+
+- **Ne zaman:** Tekrarlı verilerde denenebilir. cost_packing kapalı olmalıdır.
+- **Geçerli değerler:** 0.0 – 1.0
+- **Varsayılan:** `0.0`
+- **Sınıf:** anında
+
+### `graph_gate`
+
+Yalnız graf üzerinden gelen mesajların puanını, soruya benzerlikleri düşükse kısar.
+
+- **Ne zaman:** Graf alakasız komşular getiriyorsa denenebilir.
+- **Geçerli değerler:** 0.0 – 5.0
+- **Varsayılan:** `0.0`
+- **Sınıf:** anında
