@@ -1,0 +1,90 @@
+{
+ "machine": "Apple M2 (Darwin arm64, 8 çekirdek)",
+ "cores": 8,
+ "total_ram_mb": 16384.0,
+ "measured_at": "2026-12-19 14:02",
+ "python": "3.12.14",
+ "workload": "240 sentetik tur, 8 soru, 8k pencere, düz paket, resolve_dates kapalı; \"|dates\" girdisi: resolve_dates açık (tarihler kayıtta çözülüp saklanır). potion modelleri hafif yükleyiciyle.",
+ "entries": {
+  "hashing|off": {
+   "ram_mb": 41.8,
+   "latency_ms": 2.56,
+   "open_s": 0.02,
+   "turns": 240,
+   "questions": 8
+  },
+  "potion-2m|off": {
+   "ram_mb": 71.5,
+   "latency_ms": 2.67,
+   "open_s": 0.05,
+   "turns": 240,
+   "questions": 8
+  },
+  "potion-8m|off": {
+   "ram_mb": 67.2,
+   "latency_ms": 2.85,
+   "open_s": 0.05,
+   "turns": 240,
+   "questions": 8
+  },
+  "potion|off": {
+   "ram_mb": 871.9,
+   "latency_ms": 2.91,
+   "open_s": 1.1,
+   "turns": 240,
+   "questions": 8
+  },
+  "gemma|off": {
+   "ram_mb": 764.8,
+   "latency_ms": 20.78,
+   "open_s": 1.09,
+   "turns": 240,
+   "questions": 8
+  },
+  "potion-2m|tiny": {
+   "ram_mb": 167.2,
+   "latency_ms": 9.9,
+   "open_s": 0.11,
+   "turns": 240,
+   "questions": 8
+  },
+  "potion-2m|light": {
+   "ram_mb": 267.4,
+   "latency_ms": 74.89,
+   "open_s": 0.15,
+   "turns": 240,
+   "questions": 8
+  },
+  "potion-2m|heavy": {
+   "ram_mb": 1318.7,
+   "latency_ms": 644.61,
+   "open_s": 0.5,
+   "turns": 240,
+   "questions": 8
+  },
+  "potion|light": {
+   "ram_mb": 901.5,
+   "latency_ms": 74.34,
+   "open_s": 1.19,
+   "turns": 240,
+   "questions": 8
+  },
+  "gemma|heavy": {
+   "ram_mb": 1958.1,
+   "latency_ms": 1325.09,
+   "open_s": 1.61,
+   "turns": 240,
+   "questions": 8
+  },
+  "hashing|off|dates": {
+   "ram_mb": 41.2,
+   "latency_ms": 2.8,
+   "open_s": 0.02,
+   "turns": 240,
+   "questions": 8
+  }
+ },
+ "skipped": {
+  "potion-32m|off": "model yok: potion-32m"
+ }
+}
