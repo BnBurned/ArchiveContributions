@@ -1,0 +1,22 @@
+{
+  "name": "vB3.potion",
+  "base": "v7 (limbo_v4 settings + cost_alpha .75 + resolve_dates + order time), long turns split, embedder model2vec (potion-multilingual-128M)",
+  "selected": "P1",
+  "limbo_config": {
+    "speaker_bonus": 0.2,
+    "speaker_penalty": 0.1
+  },
+  "text_rank": "bm25",
+  "bm25_k1": 1.2,
+  "bm25_b": 0.75,
+  "ctx_index": "",
+  "embedder": "model2vec",
+  "split_long_turns": true,
+  "ltr": null,
+  "windows": [
+    4096,
+    8192,
+    16384
+  ],
+  "reranker": false
+}
