@@ -1,0 +1,34 @@
+{
+  "name": "vB3",
+  "frozen_at": "2026-12-18, before any test run",
+  "base": "v7 (evals/amb/provider.py limbo_config('v7'): limbo_v4 settings + cost_alpha .75 + resolve_dates + order time), EmbeddingGemma, long turns split",
+  "limbo_config": {"speaker_bonus": 0.2, "speaker_penalty": 0.1},
+  "text_rank": "bm25",
+  "bm25_k1": 1.2,
+  "bm25_b": 0.75,
+  "ctx_index": "",
+  "embedder": "gemma",
+  "split_long_turns": true,
+  "ltr": null,
+  "windows": [4096, 8192, 16384],
+  "reranker": false,
+  "dropped": {
+    "ctx_index_prev": "dev mean over windows -0.006 vs v7+BM25 (4k -0.016); hurts with gemma",
+    "learned scorer (LTR) retrained for gemma": "LOCO dev mean 0.9481 vs 0.9492 without it on the same base; no gain; old potion model unretrained is worse (0.9413)"
+  },
+  "dev_locomo_conv1_2_recall_4k_8k_16k_mean": {
+    "v6": [0.8688, 0.9567, 0.9917, 0.9391],
+    "v7": [0.8655, 0.9545, 0.9917, 0.9373],
+    "v7+bm25": [0.8779, 0.9537, 0.9971, 0.9429],
+    "v7+bm25+speaker .2/.1 (= vB3)": [0.8970, 0.9605, 0.9899, 0.9492],
+    "v7+bm25+ctx": [0.8623, 0.9524, 0.9957, 0.9368],
+    "v7+bm25+ctx+speaker": [0.8720, 0.9657, 0.9978, 0.9452]
+  },
+  "rule": "highest dev mean over 3 windows; <0.003 apart -> simpler; written in sonuclar/VB3_on_kayit.txt before the LTR runs",
+  "caveats": [
+    "speaker prior misses the per-window criterion at 16k on the no-ctx path (-0.007 = 2 questions at a 0.99 ceiling) but wins on the mean (+0.006)",
+    "LongMemEval has only user/assistant speakers: the prior never fires there (0 of 500 questions name a role); gemma LME 24-question dev sample is saturated (v7 0.979/1.0/1.0), no difference",
+    "LongMemEval potion dev (94 q): v7+bm25+speaker beats v7 by +0.078/+0.073/+0.014",
+    "no learned scorer, so no potion LTR model is needed for the LongMemEval potion arm"
+  ]
+}

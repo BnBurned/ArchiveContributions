@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "archive-memory"
+version = "0.7.0"
+description = "Three-tier memory for LLM agents: short-term, Limbo (task-scoped swap) and a long-term graph with embeddings."
+license = { file = "LICENSE" }
+classifiers = ["Private :: Do Not Upload"]
+authors = [{ name = "Yiğit Yanık (bnBurned)" }]
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+embed = ["onnxruntime>=1.20", "tokenizers>=0.20,<1", "huggingface_hub>=0.24"]
+# NVIDIA GPU (Linux/Windows): install INSTEAD OF `embed` (and not with `files`): onnxruntime-gpu
+# replaces the plain onnxruntime package, and the two must not be installed together.
+gpu = ["onnxruntime-gpu>=1.20", "tokenizers>=0.20,<1", "huggingface_hub>=0.24"]
+# Apple silicon GPU (device = "mlx"), in addition to `embed`; onnx reads the weights
+mlx = ["mlx>=0.32; sys_platform == 'darwin' and platform_machine == 'arm64'", "onnx>=1.17"]
+files = ["pypdf>=5", "Pillow>=10", "tinytag>=2", "onnxruntime>=1.20", "tokenizers>=0.20,<1"]
+# only for `python -m archive.models quantize` (with `embed`); using a converted model does not need it
+quantize = ["onnx>=1.17"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+include = ["archive*"]
+
+[tool.setuptools.package-data]
+archive = ["vb3_aio.toml", "resources_reference.json", "date_data.json.gz", "licenses/*.txt"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["env", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # Turkish letters and arrows are intended
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --import-mode=importlib"
+markers = ["slow: needs network or a model download"]

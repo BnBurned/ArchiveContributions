@@ -1,0 +1,423 @@
+# vB7 settings file.
+#
+# Usage:
+#   mem = Archive.open("memory.sqlite3", config="vb3_aio.toml")
+#
+# There are two classes of settings:
+#   instant             : changes at once in a stored memory (mem.set).
+#   reindex             : applied when messages are recorded; to change it, a new file is built with mem.reindex.
+#
+# Details: docs/SETTINGS.md. Presets: docs/PRESETS.md.
+
+# ===== Storage =====
+
+# The model that turns messages and the question into a sequence of numbers (embedding). gemma:
+# EmbeddingGemma; multilingual, looks at the whole sentence. hashing: for tests only; it uses no
+# model and does not understand meaning.
+# When: In a real memory, always gemma.
+# Valid: "gemma", "hashing" | Default: "gemma" | Class: reindex
+embedder = "gemma"
+
+# prev: the first 25 words of the previous message (less for a long text in a language without
+# spaces) are added to the search text of each message. The text shown to the model does not
+# change.
+# When: Can be tried in conversations with many short answers that make no sense alone, such as
+# "Yes, exactly".
+# Valid: "off", "prev" | Default: "off" | Class: reindex
+context_index = "off"
+
+# Splits a message longer than 1500 characters into consecutive parts (#p2, #p3...). When off,
+# everything after the 1500th character is dropped for search and display.
+# When: Keep it on if there are long assistant answers.
+# Valid: true, false | Default: true | Class: reindex
+split_long_turns = true
+
+# How many bits of the Gemma model are used. You choose it; it does not change by itself. 8:
+# ships with the package, faster on the CPU, needs less RAM. 32: downloaded separately (python
+# -m archive.models download gemma). The two produce slightly different vectors. Old files with
+# no saved value are 32 bit and open as such.
+# When: Keep 8. Choose 32 to use a file written with 32 bit as it is, or if you want the 32 bit
+# results.
+# Valid: 32, 8 | Default: 8 | Class: reindex
+gemma_bits = 8
+
+# How many numbers of the Gemma vector are stored in the file. 768 is the full vector; the
+# others take that many numbers from the start and rescale them. vector_by_window decides how
+# many numbers are used in search; a longer one than stored cannot be used. Files with no saved
+# value are 768.
+# When: Keep 768: vector_by_window already shortens it at search time, and that can be undone.
+# If you also want the file smaller, choose 256; that file is searched with at most 256 numbers
+# in every window.
+# Valid: 768, 512, 256, 128 | Default: 768 | Class: reindex
+vector_size = 768
+
+# How many numbers of the Gemma vector are used in search, according to the context window. Each
+# pair means "from this window on, this many numbers". Default: 768 for windows below 6k, 256 at
+# 6k and above. You can write as many limits as you like; the "0" limit is required. A single
+# number means the same for every window. The model was trained for 768, 512, 256 and 128; these
+# are the recommended values. The vectors in the file do not change; the shortening is done in
+# RAM.
+# When: Keep the default. For the full vector in every window, write 768. Do not shorten in
+# windows below 6k: in a small window more correct messages are missed. Another split is also
+# possible, for example {"0" = 512, "16k" = 256}.
+# Valid: window limits and integer pairs between 128 and 768, or a single number | Default: {"0" = 768, "6k" = 256} | Class: instant
+vector_by_window = {"0" = 768, "6k" = 256}
+
+# ===== Ranking =====
+
+# If exactly one speaker's name appears in the question, adds a score to that speaker's messages
+# and takes some away from the others. If there is no name, or more than one, it does nothing.
+# When: In chats with named people. It does not apply when the roles are only user/assistant.
+# Valid: true, false | Default: true | Class: instant
+speaker_prior = true
+
+# The score added to the messages of the speaker named in the question.
+# When: Has an effect when speaker_prior is on.
+# Valid: 0.0 – 5.0 | Default: 0.2 | Class: instant
+speaker_bonus = 0.2
+
+# The score taken away from the messages of the other speakers.
+# When: Has an effect when speaker_prior is on.
+# Valid: 0.0 – 5.0 | Default: 0.1 | Class: instant
+speaker_penalty = 0.1
+
+# ===== Reranker =====
+
+# Re-ranks the first candidates with a separate model that reads them together with the question
+# (cross-encoder). tiny: a very small TinyBERT. light: a small MiniLM, few candidates. heavy:
+# bge-reranker-base, larger and clearly slower. true: your own model given with reranker_model.
+# When: When time does not matter and the window is tight. If all candidates fit anyway,
+# changing the order does not change the selection.
+# Valid: "off", "tiny", "light", "heavy" (or true / false) | Default: "off" | Class: instant
+reranker = "off"
+
+# The folder of your own cross-encoder model: it must contain a single .onnx file and
+# tokenizer.json.
+# When: Used when reranker = true.
+# Valid: folder or .onnx path | Default: "" | Class: instant
+reranker_model = ""
+
+# The number of candidates given to your own model. The more there are, the longer it takes.
+# When: Used when reranker = true.
+# Valid: 2 – 500 | Default: 100 | Class: instant
+reranker_pool = 100
+
+# rrf: combines the old order with the model's order. pure: uses only the model's order.
+# When: Used when reranker = true.
+# Valid: "rrf", "pure" | Default: "rrf" | Class: instant
+reranker_mode = "rrf"
+
+# The model folder for tiny. If empty, the ARCHIVE_RERANKER_TINY_DIR variable is checked, then
+# the model folder.
+# When: Used when reranker = "tiny".
+# Valid: folder path | Default: "" | Class: instant
+reranker_tiny_model = ""
+
+# The number of candidates for tiny.
+# When: Used when reranker = "tiny".
+# Valid: 2 – 500 | Default: 30 | Class: instant
+reranker_tiny_pool = 30
+
+# The combination method for tiny.
+# When: Used when reranker = "tiny".
+# Valid: "rrf", "pure" | Default: "rrf" | Class: instant
+reranker_tiny_mode = "rrf"
+
+# The model folder for light. If empty, the ARCHIVE_RERANKER_LIGHT_DIR variable is checked, then
+# the model folder.
+# When: Used when reranker = "light".
+# Valid: folder path | Default: "" | Class: instant
+reranker_light_model = ""
+
+# The number of candidates for light.
+# When: Used when reranker = "light".
+# Valid: 2 – 500 | Default: 30 | Class: instant
+reranker_light_pool = 30
+
+# The combination method for light.
+# When: Used when reranker = "light".
+# Valid: "rrf", "pure" | Default: "rrf" | Class: instant
+reranker_light_mode = "rrf"
+
+# The model folder for heavy. If empty, the ARCHIVE_RERANKER_HEAVY_DIR variable is checked, then
+# the model folder.
+# When: Used when reranker = "heavy".
+# Valid: folder path | Default: "" | Class: instant
+reranker_heavy_model = ""
+
+# The number of candidates for heavy.
+# When: Used when reranker = "heavy".
+# Valid: 2 – 500 | Default: 40 | Class: instant
+reranker_heavy_pool = 40
+
+# The combination method for heavy.
+# When: Used when reranker = "heavy".
+# Valid: "rrf", "pure" | Default: "rrf" | Class: instant
+reranker_heavy_mode = "rrf"
+
+# ===== Packing and display =====
+
+# Selects messages by their value per token: a long message must score higher to get a place.
+# When off, only the score is considered.
+# When: Keep it on if message lengths vary a lot.
+# Valid: true, false | Default: true | Class: instant
+cost_packing = true
+
+# Writes the calculated date next to words such as "yesterday": yesterday [2023-05-07]. The
+# message's own date is always shown. No date is guessed: no date is written for expressions
+# such as "2-3 weeks ago", "a few weeks ago", "a few days ago", or for days without a year ("May
+# 3"). Dates are also read in other languages (docs/LANGUAGES.md).
+# When: On if time questions matter; off if the lowest time is needed.
+# Valid: true, false | Default: true | Class: instant
+resolve_dates = true
+
+# Shows the selected messages in time order; undated ones come first. When off, shows them in
+# score order. It does not change which messages are selected.
+# When: Keep it on if the order of events matters.
+# Valid: true, false | Default: true | Class: instant
+time_order = true
+
+# Marks the older one of two dated messages that are very similar. order: puts the older one
+# behind the newer one (time_order must be off). mark: adds an "older; newer version" note to
+# the old message. No message is deleted.
+# When: Can be tried with information that changes (address, number, plan).
+# Valid: "off", "order", "mark" | Default: "off" | Class: instant
+stale = "off"
+
+# ===== Compact pack =====
+
+# Groups the messages by session, writes the date once at the start of the session, and gives
+# each message on one line as "Speaker: text". Repeated label and link lines are removed, and
+# the freed space lets more messages in.
+# When: With a narrow window or many short messages. It cannot be used while stale is on or
+# time_order is off.
+# Valid: true, false | Default: false | Class: instant
+compact_pack = false
+
+# In the compact pack, writes a number such as "#3" at the start of each line. The numbers also
+# work when off; they are just not shown.
+# When: If your model uses the memory tools. Requires compact_pack.
+# Valid: true, false | Default: false | Class: instant
+compact_refs = false
+
+# Also adds the n messages before and after the best messages in the same session. It does not
+# displace the best messages; it only takes the places of the lower ones.
+# When: When the question and the answer must be read together. Requires compact_pack.
+# Valid: 0 – 5 | Default: 0 | Class: instant
+neighbour_turns = 0
+
+# How many messages get their neighbours looked at.
+# When: Has an effect when neighbour_turns is greater than 0.
+# Valid: 1 – 50 | Default: 5 | Class: instant
+neighbour_top = 5
+
+# ===== Candidate pool =====
+
+# From the messages found, collects new candidates from the same session and the previous/next
+# message by walking at most two steps.
+# When: Keep it on if the answer can be near the message found.
+# Valid: true, false | Default: true | Class: instant
+graph = true
+
+# Also adds as candidates the messages whose embeddings resemble the top-scoring candidates.
+# When: When the same topic comes up in different words.
+# Valid: true, false | Default: true | Class: instant
+neighbour_expand = true
+
+# Splits the question into parts at English conjunctions and punctuation, searches each part
+# separately, and combines the results.
+# When: Can be tried with questions that ask two different things at once.
+# Valid: true, false | Default: false | Class: instant
+decompose = false
+
+# Runs a second keyword search using the distinctive words in the first three messages found.
+# When: Can be tried when the question is very short or phrased with different words.
+# Valid: true, false | Default: false | Class: instant
+prf = false
+
+# If greater than zero, only messages that reach this fraction of the best score get in, and the
+# window is not filled.
+# When: When the aim is to spend fewer tokens. Needed messages may also be left out.
+# Valid: 0.0 – 1.0 | Default: 0.0 | Class: instant
+relevance_floor = 0.0
+
+# Pushes down candidates that are very similar to each other, increasing variety.
+# When: Can be tried with repetitive data. cost_packing must be off.
+# Valid: 0.0 – 1.0 | Default: 0.0 | Class: instant
+mmr = 0.0
+
+# Only for messages that come through the graph: lowers their score when their similarity to the
+# question is low.
+# When: Can be tried if the graph brings unrelated neighbours.
+# Valid: 0.0 – 5.0 | Default: 0.0 | Class: instant
+graph_gate = 0.0
+
+# ===== Question-dependent behaviour =====
+
+# Reports when the answer to the question may not be in the memory. flag: adds a note at the
+# start of the text and still gives the messages it found. empty: gives only the note. It mostly
+# does not catch misleading questions that confuse another person. If the note would overflow
+# the budget, fewer messages are taken to make room for it; this is not done when file parts are
+# also added to the answer.
+# When: To reduce the model making up things that are not in the memory. The threshold has been
+# measured for gemma and hashing; the threshold is chosen according to the vector size used in
+# search.
+# Valid: "off", "flag", "empty" | Default: "off" | Class: instant
+no_match = "off"
+
+# Converts the period in the question (last week, 3 months ago, in May 2023) into a date range.
+# boost: brings the messages of that period to the front. filter: looks only at that period.
+# Periods are read in many languages. Words such as "since", "before", "between ... and" and
+# "when" questions are understood in English only: a period read from another language only
+# favours messages, as with boost, even with filter. filter does not limit the search for a
+# question asking when something happened. recall and load also follow this setting; since and
+# until given by the caller are a hard limit.
+# When: For questions such as "What did we talk about last week?".
+# Valid: "off", "boost", "filter" | Default: "off" | Class: instant
+date_search = "off"
+
+# When a person's information about home, work, school, phone or email changes later, writes the
+# date of the newer information next to the old message, and brings the newer one too if it
+# fits. Never deletes or hides a message. English only: a statement in another language is never
+# marked.
+# When: For personal information that changes over time. Cannot be used together with stale.
+# Valid: "off", "mark" | Default: "off" | Class: instant
+updates = "off"
+
+# ===== Files =====
+
+# The master switch. When off, files cannot be added, files are not searched in questions, and
+# the settings below have no effect. Files that were already added are not deleted.
+# When: If you also want documents, pictures, audio or music in the memory. Presets: documents,
+# multimodal.
+# Valid: true, false | Default: false | Class: instant
+files = false
+
+# Reads the text of PDF, Word (DOCX), TXT and MD files page by page and makes it searchable.
+# When: For written documents such as homework, reports and notes.
+# Valid: true, false | Default: false | Class: instant
+files_text = false
+
+# Reads the text in pictures and in scanned PDF pages. files_text must also be on for PDFs.
+# When: For screenshots and scanned documents.
+# Valid: true, false | Default: false | Class: instant
+files_ocr = false
+
+# Turns speech in audio recordings and videos into text. Formats other than WAV need ffmpeg or
+# the afconvert tool on macOS.
+# When: For lectures, meetings and voice notes.
+# Valid: true, false | Default: false | Class: instant
+files_audio = false
+
+# Finds a photo without text using an English phrase (see docs/LANGUAGES.md). It does not
+# describe the photo; it gives its name, its note and the messages next to it.
+# When: For searches such as "red bicycle".
+# Valid: true, false | Default: false | Class: instant
+files_photo = false
+
+# Records the name, artist, album and duration of a music file, and the messages next to it.
+# Does not analyse the sound.
+# When: To remember songs that were shared.
+# Valid: true, false | Default: false | Class: instant
+files_music = false
+
+# The original of the file. copy: copied into a folder next to the memory. path: only its
+# location is written. none: not kept; only the extracted text remains.
+# When: none if space matters; copy if you want to reach the original later too.
+# Valid: "copy", "path", "none" | Default: "copy" | Class: instant
+files_keep = "copy"
+
+# The largest size, in MB, that a file may have. A large file is rejected.
+# When: Lower it if the disk or the time is limited.
+# Valid: 1 – 4096 | Default: 100 | Class: instant
+files_max_mb = 100
+
+# The language spoken in the audio recording. auto: the model chooses it itself.
+# When: If you know the language, write it; this prevents a wrong language being chosen.
+# Valid: "auto" or a language code ("tr", "en" ...) | Default: "auto" | Class: instant
+files_audio_language = "auto"
+
+# ===== Speed and memory =====
+
+# Keeps the index for word search in RAM; search becomes faster on a large memory. The messages
+# found do not change. Affects only a memory in a file.
+# When: Turn it off if RAM is very limited.
+# Valid: true, false | Default: true | Class: instant
+ram_index = true
+
+# When a new message is added, updates the cache instead of deleting it; the question after the
+# message does not wait. When deleting or correcting, that user's cache is still cleared.
+# When: No effect if another program always writes to the same file.
+# Valid: true, false | Default: true | Class: instant
+keep_cache = true
+
+# If the memory is not used for this many minutes, the cache is removed from RAM; the next
+# question rebuilds it. 0: never. The models stay in memory.
+# When: For programs that stay open but are used rarely, for example 15.
+# Valid: 0.0 – 100000.0 | Default: 0.0 | Class: instant
+cache_idle_minutes = 0.0
+
+# Keeps the links between messages in RAM from one question to the next. When warm_start is on,
+# they are all loaded at open; otherwise they are read when first needed. When off, they are
+# read from the file for every question. The messages found do not change.
+# When: Turn it off if RAM is limited.
+# Valid: true, false | Default: true | Class: instant
+ram_links = true
+
+# While Gemma computes the question's vector on a helper thread, the calling thread does the
+# search work that does not need the vector (mostly keyword search). The messages found do not
+# change. Only effective when Gemma runs on the CPU or an NVIDIA GPU and for a memory in a file;
+# MLX, hashing, your own embedding model and a memory only in RAM do not use it.
+# When: Turn it off in an environment that does not want threads, or when looking for a problem.
+# Valid: true, false | Default: true | Class: instant
+parallel_recall = true
+
+# Fills the cache at open, so the first question does not wait. on: open takes that much longer.
+# background: done in the background right after open returns. Only effective at open.
+# When: Keep background; off for short programs that open the memory and close it at once.
+# Valid: "off", "on", "background" | Default: "background" | Class: instant
+warm_start = "background"
+
+# ===== CPU or GPU =====
+
+# Where the Gemma model runs. auto: if an NVIDIA GPU (CUDA) is present, it is briefly raced
+# against the CPU at open and the faster one is chosen. On a Mac with Apple silicon, if MLX is
+# installed, the 32 bit memory runs on the Mac's GPU and the 8 bit memory on the CPU; if MLX is
+# not installed the CPU is used and no warning is given. cpu: always the CPU. gpu: the NVIDIA
+# GPU without a race. mlx: the Mac's GPU, at both precisions; this is the way to run 8 bit on
+# MLX. If the requested GPU is missing or does not work, a warning is given and it continues on
+# the CPU.
+# When: Keep auto. cpu to leave the GPU to another program; mlx to try the 8 bit memory on the
+# Mac GPU.
+# Valid: "auto", "cpu", "gpu", "mlx" | Default: "auto" | Class: instant
+device = "auto"
+
+# ===== Auto-selection =====
+
+# Experimental. Chooses the preset itself for every question. rules: simple rules that look at
+# the words of the question, the window and the speakers.
+# When: When different kinds of questions arrive, or resources are limited. Details:
+# docs/AUTO-SELECTION.md.
+# Valid: "off", "rules" | Default: "off" | Class: instant
+autopreset = "off"
+
+# Only the presets here can be chosen. If empty, all of them are candidates.
+# When: To limit the choice to a few tested settings.
+# Valid: preset names (a list or comma-separated text) | Default: "" | Class: instant
+autopreset_allow = ""
+
+# The presets here are never chosen; they are not used as the fallback either.
+# When: To keep a setting out for certain.
+# Valid: preset names (a list or comma-separated text) | Default: "" | Class: instant
+autopreset_ban = ""
+
+# Presets whose RAM need exceeds this are not chosen. 0: no manual limit; only the free RAM is
+# checked.
+# When: On small devices, or when RAM is needed by other work too.
+# Valid: 0 or more (MB) | Default: 0 | Class: instant
+max_ram_mb = 0
+
+# Presets whose time per question exceeds this are not chosen. 0: no limit.
+# When: When answer time matters. Measure on this device first with calibrate.
+# Valid: 0 or more (ms) | Default: 0.0 | Class: instant
+max_latency_ms = 0.0

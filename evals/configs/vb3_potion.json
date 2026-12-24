@@ -1,0 +1,37 @@
+{
+  "name": "vB3.potion",
+  "frozen_at": "2026-12-18, before any vB3.potion test run",
+  "base": "v7 (limbo_v4 settings + cost_alpha .75 + resolve_dates + order time), long turns split, embedder model2vec (potion-multilingual-128M)",
+  "selected": "P1",
+  "limbo_config": {"speaker_bonus": 0.2, "speaker_penalty": 0.1},
+  "text_rank": "bm25",
+  "bm25_k1": 1.2,
+  "bm25_b": 0.75,
+  "ctx_index": "",
+  "embedder": "model2vec",
+  "split_long_turns": true,
+  "ltr": null,
+  "windows": [4096, 8192, 16384],
+  "reranker": false,
+  "rule": "VB3_UCLU_PLAN.md section 2: score = (LoCoMo dev mean + LongMemEval dev mean)/2 over 4k/8k/16k; drop candidates whose LongMemEval dev mean is more than 0.010 below P0; highest score wins; candidates within 0.003 of the best -> the simpler (lower number)",
+  "dev_table": {
+    "columns": "LoCoMo dev 4k/8k/16k, mean, LongMemEval dev 4k/8k/16k, mean, score",
+    "v7 (reference)": [0.7419, 0.8664, 0.9466, 0.8516, 0.7328, 0.8463, 0.9424, 0.8405, 0.8461],
+    "P0 v7+bm25": [0.8033, 0.8826, 0.9563, 0.8808, 0.8112, 0.9190, 0.9566, 0.8956, 0.8882],
+    "P1 P0+speaker .2/.1": [0.8343, 0.9209, 0.9780, 0.9111, 0.8112, 0.9190, 0.9566, 0.8956, 0.9033],
+    "P2 P1+ctx prev": [0.8216, 0.9198, 0.9881, 0.9098, 0.7934, 0.9154, 0.9371, 0.8820, 0.8959],
+    "P3 P1+LTR (LOCO on LoCoMo)": [0.8576, 0.9129, 0.9780, 0.9162, 0.8020, 0.9094, 0.9544, 0.8886, 0.9024],
+    "P4 P2+LTR (LOCO on LoCoMo)": [0.8498, 0.9248, 0.9881, 0.9209, 0.7869, 0.9103, 0.9349, 0.8774, 0.8991]
+  },
+  "steps": [
+    "step 1: LongMemEval dev mean must be >= P0 - 0.010 = 0.8856: P2 (0.8820) and P4 (0.8774) eliminated",
+    "step 2: best score among P0, P1, P3 = P1 (0.9033)",
+    "step 3: P3 (0.9024) is within 0.003 of P1; the simpler one is P1"
+  ],
+  "dev_raw": "gelistirme/sonuclar/*UCLU_dev_potion_* and UCLU_ltr_potion_p3/p4_* (LTR LOCO rows, selection grids)",
+  "caveats": [
+    "P1 equals the vB3 recipe with potion; its LongMemEval dev and test numbers were seen before (VB3_lmedev_potion_*, TEST-VB3_lme_vb3)",
+    "speaker prior never fires on LongMemEval (roles user/assistant), so P0 = P1 there",
+    "the LTR models (evals/configs/vb3_ltr_potion_p3.json, _p4.json) were trained on LoCoMo dev only; LOCO selection grid is noisy (2 conversations)"
+  ]
+}

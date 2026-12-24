@@ -1,0 +1,49 @@
+ARCHIVE PROPRIETARY LICENSE - ALL RIGHTS RESERVED
+
+Copyright (c) 2026 bnBurned (Yiğit Yanık). All rights reserved.
+
+"Work" means this software in source and compiled form, its documentation,
+settings, data files and every other file distributed with it, including the
+BL4z3es/Archive project (https://github.com/BL4z3es/Archive) that it is built
+on, except the third-party material named in section 6. All rights in the Work
+belong exclusively to bnBurned (Yiğit Yanık), the "Copyright Holder".
+
+1. No permission is granted. Without the prior written permission of the
+   Copyright Holder, nobody may, in whole or in part and for any purpose:
+
+   a. use, install, run or host the Work, or offer it as a service;
+   b. copy, download for use, store, publish, share or distribute it;
+   c. sell, rent, lend, license, sublicense or otherwise make money from it;
+   d. modify, translate, port, merge or create derivative works of it;
+   e. decompile, disassemble or reverse engineer it;
+   f. use it to train, tune, test or evaluate machine learning systems;
+   g. remove or change its copyright, author or license notices.
+
+2. Personal use is forbidden too. Section 1 applies to every person and
+   organization and to every purpose: personal, private, educational, academic,
+   research, internal, non-commercial and commercial.
+
+3. Access is not a license. Being able to see, receive or download the Work
+   grants no right to it, by implication, estoppel or otherwise.
+
+4. Written permission. Permission is valid only if the Copyright Holder gives
+   it in writing. It covers only the person, purpose and period stated in it,
+   cannot be transferred, and ends at once if its terms are broken. Anyone
+   whose permission has ended must stop using the Work and delete all copies.
+
+5. Rights that cannot be excluded. Nothing here limits rights that applicable
+   law does not allow to be limited, or the rights that the terms of service of
+   a hosting platform give its users for viewing and forking public content
+   within that platform.
+
+6. Third-party components. Libraries, datasets, language data and models that
+   are not part of the Work, including the EmbeddingGemma model files, stay
+   under their own licenses and terms.
+
+7. No warranty. THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED. TO THE EXTENT PERMITTED BY LAW, THE COPYRIGHT HOLDER IS
+   NOT LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE WORK
+   OR ITS USE.
+
+8. Enforcement. Any use without permission infringes the Copyright Holder's
+   rights and may lead to legal action.
