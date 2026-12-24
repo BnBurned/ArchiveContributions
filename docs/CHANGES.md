@@ -2,14 +2,14 @@
 
 ## vB7
 
-vB7 is built on vB6. The aim is speed. Files written with vB6 open as they are. With the default settings and English conversations, the messages found in a window below 6k are the same as with vB6; for other languages see [Languages](#languages). In a wider window, search is done with a short vector, so it can differ a little; `vector_by_window = 768` searches as vB6 does.
+vB7 is built on vB6. The aim is speed. Files written with vB6 open as they are. With the default settings and English conversations, the messages found are the same as with vB6; for other languages see [Languages](#languages).
 
 ### Model and device
 
 - **32 bit is back.** The `gemma_bits` setting is 8 (default) or 32; you choose. 32 bit files that vB6 did not open are [opened again](TROUBLESHOOTING.md#opening-old-files). `reindex` converts in both directions.
 - **Mac GPU (MLX).** `mlx` was added to the `device` setting; `auto` runs a 32 bit memory on the Mac GPU if MLX is installed. At 8 bit, MLX returns memories that differ a little from the CPU's. Details: [Usage](USAGE.md#mac-gpu-mlx).
 - **Shorter vector.** New `vector_size` setting: 768 (default), 512, 256, 128. Going from longer to shorter, `reindex` does not run the model again on the texts.
-- **Vector length by window.** New `vector_by_window` setting chooses, according to the window, how many numbers are used in search. Default: 768 for windows below 6k, 256 at 6k and above. The file does not change. Details: [Usage](USAGE.md#shorter-vector).
+- **Vector length by window.** New `vector_by_window` setting can shorten the vector used in search, according to the window. Default: 768, the full vector, in every window. The file does not change. Details: [Usage](USAGE.md#shorter-vector).
 
 ### Languages
 

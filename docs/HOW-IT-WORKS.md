@@ -15,7 +15,7 @@ Limbo is the workbench between long-term memory and the model: it is emptied at 
 1. A node is created for the session, and a node for each message. A message is stored with its speaker and date.
 2. Long messages are split into parts.
 3. Each message is connected to its session ("in session") and to the previous message ("next"). In this way a **graph** is formed.
-4. The message's **embedding**, that is, the sequence of numbers that represents its meaning, is computed with EmbeddingGemma. If `vector_size` is smaller than 768, only its beginning is stored. The length used in search is chosen according to the window with `vector_by_window`.
+4. The message's **embedding**, that is, the sequence of numbers that represents its meaning, is computed with EmbeddingGemma. If `vector_size` is smaller than 768, only its beginning is stored. Search uses the full vector; `vector_by_window` can shorten it according to the window.
 5. The word index is updated.
 6. vB7 also keeps the original conversation; `reindex` uses it.
 7. The date of words such as "yesterday" is calculated once here and stored; it is not recalculated during a question.

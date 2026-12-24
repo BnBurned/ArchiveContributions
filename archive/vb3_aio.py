@@ -176,7 +176,7 @@ SWITCHES: dict[str, Switch] = {s.name: s for s in (
     _S("gemma_bits", "int", 8, "reindex", choices=(32, 8), flip=32),
     _S("vector_size", "int", 768, "reindex", choices=(768, 512, 256, 128), flip=256),
     # --- instant: ranking
-    _S("vector_by_window", "steps", {"0": 768, "6k": 256}, "instant", flip={"0": 768}),
+    _S("vector_by_window", "steps", {"0": 768}, "instant", flip={"0": 768, "6k": 256}),
     _S("speaker_prior", "bool", True, "instant", flip=False),
     _S("speaker_bonus", "float", 0.2, "instant", 0.0, 5.0, flip=0.4),
     _S("speaker_penalty", "float", 0.1, "instant", 0.0, 5.0, flip=0.2),

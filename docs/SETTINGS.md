@@ -95,18 +95,18 @@ How many numbers of the Gemma vector are stored in the file. 768 is the full vec
 
 - **Valid values:** 768, 512, 256, 128
 - **Default:** `768`
-- **When to change:** Keep 768: vector_by_window already shortens it at search time, and that can be undone. If you also want the file smaller, choose 256; that file is searched with at most 256 numbers in every window.
+- **When to change:** Keep 768: for a faster search in very large memories, shorten with vector_by_window, which can be undone. If you also want the file smaller, choose 256; that file is searched with at most 256 numbers in every window.
 - **Side effect:** Written to the file; opening it with another value raises IndexMismatch. Finding the right message may get worse, most of all in small windows and short sizes. Files shrink at 256 and 128, not at 512. The text of files added at 128 may not come up in questions. Only while embedder = "gemma".
 - **Class:** reindex
 
 ### `vector_by_window`
 
-How many numbers of the Gemma vector are used in search, according to the context window. Each pair means "from this window on, this many numbers". Default: 768 for windows below 6k, 256 at 6k and above. You can write as many limits as you like; the "0" limit is required. A single number means the same for every window. The model was trained for 768, 512, 256 and 128; these are the recommended values. The vectors in the file do not change; the shortening is done in RAM.
+How many numbers of the Gemma vector are used in search, according to the context window. Each pair means "from this window on, this many numbers". Default: 768, the full vector, in every window. You can write as many limits as you like; the "0" limit is required. A single number means the same for every window. The model was trained for 768, 512, 256 and 128; these are the recommended values. The vectors in the file do not change; the shortening is done in RAM.
 
 - **Valid values:** window limits and integer pairs between 128 and 768, or a single number
-- **Default:** `{"0" = 768, "6k" = 256}`
-- **When to change:** Keep the default. For the full vector in every window, write 768. Do not shorten in windows below 6k: in a small window more correct messages are missed. Another split is also possible, for example {"0" = 512, "16k" = 256}.
-- **Side effect:** Takes effect at once. Messages found with a short vector may differ a little from those found with the full vector. When the window moves to another size, the first question after that takes longer, because the vectors are prepared again. 128 may miss the text of added files. Only while embedder = "gemma".
+- **Default:** `{"0" = 768}`
+- **When to change:** Keep the default unless the memory is very large and search time or RAM matters more than finding every message. Then shorten in the wide windows, for example {"0" = 768, "16k" = 256}. Do not shorten in windows below 6k: in a small window more correct messages are missed.
+- **Side effect:** Takes effect at once. Messages found with a short vector may differ a little from those found with the full vector. When the window moves to a step with another length, the first question after that takes longer, because the vectors are prepared again. 128 may miss the text of added files. Only while embedder = "gemma".
 - **Class:** instant
 
 ## Ranking

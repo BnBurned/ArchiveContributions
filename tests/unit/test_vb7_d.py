@@ -257,15 +257,15 @@ def test_real_model_vectors_are_cut():
 
 
 # ------------------------------------------------------------------ vector_by_window
-DEFAULT_STEPS = {"0": 768, "6k": 256}
+STEPS = {"0": 768, "6k": 256}
 
 
 @pytest.mark.parametrize("given,canonical", [
-    ({"0": 768, "6k": 256}, DEFAULT_STEPS),
-    ({0: 768, 6144: 256}, DEFAULT_STEPS),
-    ({"6144": 256, "0": 768}, DEFAULT_STEPS),
-    ("0:768, 6k:256", DEFAULT_STEPS),
-    (" 0 : 768,6K:256, ", DEFAULT_STEPS),
+    ({"0": 768, "6k": 256}, STEPS),
+    ({0: 768, 6144: 256}, STEPS),
+    ({"6144": 256, "0": 768}, STEPS),
+    ("0:768, 6k:256", STEPS),
+    (" 0 : 768,6K:256, ", STEPS),
     (256, {"0": 256}),
     ("256", {"0": 256}),
     ({"0": 512, "16k": 256}, {"0": 512, "16k": 256}),
@@ -285,9 +285,9 @@ def test_steps_from_toml_and_the_command_line(tmp_path):
     for text in ('vector_by_window={"0"=768,"6k"=256}', "vector_by_window=0:768, 6k:256",
                  'vector_by_window="0:768,6144:256"'):
         key, value = A._parse_assign(text)
-        assert parse_steps(value) == DEFAULT_STEPS, text
+        assert parse_steps(value) == STEPS, text
     assert parse_steps(A._parse_assign("vector_by_window=384")[1]) == {"0": 384}
-    assert A.DEFAULTS["vector_by_window"] == DEFAULT_STEPS
+    assert A.DEFAULTS["vector_by_window"] == {"0": 768}
 
 
 @pytest.mark.parametrize("bad,words", [
@@ -337,6 +337,8 @@ def test_the_window_picks_the_length(fake, tmp_path, where):
     mem.add_session("2026-09-16", TURNS, sid="s1")
     assert mem.vector_length == 768 and searched(mem) == (768, 768)
     mem.set_window(8192)
+    assert mem.vector_length == 768 and searched(mem) == (768, 768)  # the default: full in every window
+    mem.set(vector_by_window=STEPS)
     assert mem.vector_length == 256 and searched(mem) == (256, 256)
     mem.add_turns("s1", [("Can", "The dog is called Pamuk.")])  # a write is followed at this length
     assert searched(mem) == (256, 256)
@@ -350,10 +352,10 @@ def test_the_window_picks_the_length(fake, tmp_path, where):
     assert searched(mem) == (768, 768)
     bob = mem.for_user("bob")
     bob.add_session("2026-09-17", TURNS[:2], sid="s1")
-    mem.set(vector_by_window=DEFAULT_STEPS)
+    mem.set(vector_by_window=STEPS)
     assert searched(mem) == (256, 256) and searched(bob) == (256, 256)
     mem.settings()["vector_by_window"]["0"] = 128  # a copy
-    assert mem.settings()["vector_by_window"] == DEFAULT_STEPS
+    assert mem.settings()["vector_by_window"] == STEPS
     mem.close()
 
 
@@ -408,6 +410,6 @@ def test_show_tells_the_length_used(fake, tmp_path):
     for window, size in (("4k", 768), ("8192", 256)):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            assert A.main(["show", "--db", path, "--window", window]) == 0
+            assert A.main(["show", "--db", path, "--window", window, "--set", "vector_by_window=0:768, 6k:256"]) == 0
         assert f"use {size} of the 768 stored numbers" in buf.getvalue()
         assert "vector_by_window" in buf.getvalue()

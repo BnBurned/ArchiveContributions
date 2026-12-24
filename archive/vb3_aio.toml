@@ -45,23 +45,22 @@ gemma_bits = 8
 # others take that many numbers from the start and rescale them. vector_by_window decides how
 # many numbers are used in search; a longer one than stored cannot be used. Files with no saved
 # value are 768.
-# When: Keep 768: vector_by_window already shortens it at search time, and that can be undone.
-# If you also want the file smaller, choose 256; that file is searched with at most 256 numbers
-# in every window.
+# When: Keep 768: for a faster search in very large memories, shorten with vector_by_window,
+# which can be undone. If you also want the file smaller, choose 256; that file is searched with
+# at most 256 numbers in every window.
 # Valid: 768, 512, 256, 128 | Default: 768 | Class: reindex
 vector_size = 768
 
 # How many numbers of the Gemma vector are used in search, according to the context window. Each
-# pair means "from this window on, this many numbers". Default: 768 for windows below 6k, 256 at
-# 6k and above. You can write as many limits as you like; the "0" limit is required. A single
-# number means the same for every window. The model was trained for 768, 512, 256 and 128; these
-# are the recommended values. The vectors in the file do not change; the shortening is done in
-# RAM.
-# When: Keep the default. For the full vector in every window, write 768. Do not shorten in
-# windows below 6k: in a small window more correct messages are missed. Another split is also
-# possible, for example {"0" = 512, "16k" = 256}.
-# Valid: window limits and integer pairs between 128 and 768, or a single number | Default: {"0" = 768, "6k" = 256} | Class: instant
-vector_by_window = {"0" = 768, "6k" = 256}
+# pair means "from this window on, this many numbers". Default: 768, the full vector, in every
+# window. You can write as many limits as you like; the "0" limit is required. A single number
+# means the same for every window. The model was trained for 768, 512, 256 and 128; these are
+# the recommended values. The vectors in the file do not change; the shortening is done in RAM.
+# When: Keep the default unless the memory is very large and search time or RAM matters more
+# than finding every message. Then shorten in the wide windows, for example {"0" = 768, "16k" =
+# 256}. Do not shorten in windows below 6k: in a small window more correct messages are missed.
+# Valid: window limits and integer pairs between 128 and 768, or a single number | Default: {"0" = 768} | Class: instant
+vector_by_window = {"0" = 768}
 
 # ===== Ranking =====
 

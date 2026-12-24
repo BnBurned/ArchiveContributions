@@ -157,7 +157,7 @@ Recording and searching work in any language. What is read in many languages and
 mem.set_window(16384)
 ```
 
-It takes effect on the next search. As the window grows, more messages fit. The vector length used in search is also chosen according to the window ([Shorter vector](#shorter-vector)).
+It takes effect on the next search. As the window grows, more messages fit. The vector length used in search can also depend on the window ([Shorter vector](#shorter-vector)).
 
 ## Changing settings
 
@@ -274,7 +274,7 @@ Converting from 32 to 8 does not need the 32 bit model. If you do not give `gemm
 
 There are two separate settings. `vector_size` decides what is stored in the file; `vector_by_window` decides how many numbers are used in search. The search length cannot be longer than what is stored.
 
-`vector_by_window` takes effect at once and does not touch the file. Its default is 768 for windows below 6k and 256 at 6k and above:
+`vector_by_window` takes effect at once and does not touch the file. Its default is 768, the full vector, in every window. To shorten it in wide windows, and to go back:
 
 ```python
 mem.set(vector_by_window={"0": 512, "16k": 256})  # below 16k 512, at 16k and above 256
@@ -298,7 +298,7 @@ On the command line, `--set vector_size=256` does the same. To open a new memory
 
 When going from longer to shorter, the stored vectors are cut and rescaled; no text is passed through the model again (the model is still loaded when the new file is opened, and a vector missing in the old file is computed). For this, the precision, `context_index` and `split_long_turns` must stay the same. Going from shorter to longer, or changing any of these three, makes the model compute all the texts again.
 
-When is it useful? In most cases the default is enough: in a large window, RAM use and search time go down, and because the full vector stays in the file, it can be undone. Make `vector_size` smaller only if the size of the file also matters. 512 does not make the file smaller. Do not shorten in a 4k window: because few messages fit, small ranking errors show up directly in the result. 128 may miss the text of added files. Compare on your own data with a few questions.
+When is it useful? In most cases the default, the full vector, is the right choice. In a very large memory, a shorter search vector in wide windows lowers RAM use and search time, but a few more of the needed messages can be missed. Because the full vector stays in the file, it can be undone. Make `vector_size` smaller only if the size of the file also matters. 512 does not make the file smaller. Do not shorten in a 4k window: because few messages fit, small ranking errors show up directly in the result. 128 may miss the text of added files. Compare on your own data with a few questions.
 
 ## Command line
 

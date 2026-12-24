@@ -17,7 +17,6 @@ What is done, in progress and planned. Last update: 2026-12-24.
 
 ## Known defects
 
-- [ ] The search with 256 numbers (default from a 6k window on) finds slightly fewer of the needed messages than 768 on invented conversations in 22 languages; the two older test conversations showed no clear difference there. The owner decides about the default.
 - [ ] With files on, an ordinary question near a file's topic can bring in a passage of that file.
 - [ ] The token estimate is often too low for some languages (Finnish, Hungarian) and for models that count tokens very differently (some count several per character). Until then: a smaller `window`.
 - [ ] Some date phrasings are not read outside English, for example inflected forms.
@@ -37,7 +36,7 @@ What is done, in progress and planned. Last update: 2026-12-24.
 - [x] Mac GPU support through MLX.
 - [x] Fewer link lookups, links kept in RAM (`ram_links`), keyword search at the same time as EmbeddingGemma (`parallel_recall`).
 - [x] Much smaller access record; history and forgetting stay fast in heavily used memories.
-- [x] Shorter vectors: `vector_size` for the file, `vector_by_window` for the search.
+- [x] Shorter vectors as a choice: `vector_size` for the file, `vector_by_window` for the search. The default is the full vector, 768, in every window.
 - [x] Fix: removed text could stay in the RAM of another busy connection.
 - [x] Fix: writing the access record could be skipped while another thread was reading.
 - [x] Test runner: ten tests that failed because of the runner now run; temporary files are removed.
